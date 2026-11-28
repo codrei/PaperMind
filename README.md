@@ -50,7 +50,7 @@ Retrieval is lexical, not embeddings. `rankChunks` in `src/lib/gemini.ts` lowerc
 
 `api/generate.ts` is the only place that talks to Gemini. It:
 
-- allows requests from the live site and from localhost only
+- rejects requests whose Origin header is another site (a request with no Origin header, such as curl, is not blocked)
 - accepts two model names and falls back to gemini-3.5-flash for anything else
 - rejects prompts over 200,000 characters
 - rate limits to 30 requests per IP per 10 minutes and 150 requests in total per hour

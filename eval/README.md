@@ -36,7 +36,7 @@ One miss at 8 (A29, a limitation question): it asks for the "caveat" about COVID
 
 **Read these numbers as an upper bound.** The questions were written by someone who had just read the passage, so they reuse its words, which is exactly what lexical ranking rewards. Real students who paraphrase will see more misses. With 30 questions one question is 3.3 points, so differences under about 10 points (per type or per paper, where n is 3 to 10) are noise.
 
-In every hit, the best top-8 chunk shares at least 242 characters with the gold passage, so the lenient "any overlap" rule is not counting edge-of-chunk slivers here.
+In every hit, the best top-8 chunk covers at least 91% of the gold passage, so the lenient "any overlap" rule is not counting edge-of-chunk slivers here.
 
 ## How to run
 
