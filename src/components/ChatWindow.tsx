@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Paper, ChatMessage } from '../types';
 import { Send, Bot, User as UserIcon, Loader2, Info, Quote } from 'lucide-react';
 import { db, logActivity } from '../lib/firebase';
-import { generateText, rankChunks } from '../lib/gemini';
+import { generateText, rankChunks, inPaperOrder, type StoredChunk } from '../lib/gemini';
 import { collection, query, where, getDocs, addDoc, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { useAuth } from '../AuthWrapper';
 import { cn } from '../lib/utils';
@@ -63,7 +63,7 @@ export function ChatWindow({ paper }: ChatWindowProps) {
       // 2. Perform RAG
       // a. Fetch chunks from Firestore
       const chunksSnapshot = await getDocs(collection(db, `papers/${paper.id}/chunks`));
-      const chunks = chunksSnapshot.docs.map(doc => doc.data());
+      const chunks = inPaperOrder(chunksSnapshot.docs.map(doc => doc.data() as StoredChunk));
       
       // b. Retrieval: rank every chunk against the question, ground on the top 8
       const context = rankChunks(

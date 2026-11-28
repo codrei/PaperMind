@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTEXT_BUDGET, selectContext } from '../src/lib/gemini';
+import { CONTEXT_BUDGET, inPaperOrder, selectContext } from '../src/lib/gemini';
 
 // 1,000 character chunks whose text says where they sit in the paper.
 const chunk = (i: number) => ({ content: `[${i}]`.padEnd(1000, '.'), index: i });
@@ -51,5 +51,29 @@ describe('selectContext', () => {
     expect(selectContext(mixed)).toBe('b\na');
     expect(selectContext([])).toBe('');
     expect(selectContext([{ content: undefined as unknown as string }])).toBe('');
+  });
+});
+
+describe('inPaperOrder and edge cases', () => {
+  it('orders chunks by index and leaves old chunks without an index alone', () => {
+    expect(inPaperOrder([chunk(2), chunk(0), chunk(1)]).map((c) => c.index)).toEqual([0, 1, 2]);
+    const old = [{ content: 'b' }, { content: 'a' }];
+    expect(inPaperOrder(old)).toEqual(old);
+  });
+  it('fits a paper whose length is exactly the budget', () => {
+    const p = paper(3);
+    const whole = p.map((c) => c.content).join('
+');
+    expect(selectContext(p, whole.length)).toBe(whole);
+  });
+  it('keeps both ends and stays in order with room for only three chunks', () => {
+    const picked = positions(selectContext(paper(20), 3 * 1001));
+    expect(picked.length).toBe(3);
+    expect(picked[0]).toBe(0);
+    expect(picked[2]).toBe(19);
+    expect([...picked].sort((a, b) => a - b)).toEqual(picked);
+  });
+  it('returns only the first chunk when only one fits', () => {
+    expect(positions(selectContext(paper(20), 1001))).toEqual([0]);
   });
 });

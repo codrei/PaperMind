@@ -63,6 +63,11 @@ export interface StoredChunk {
  * proxy's 200,000-character prompt cap in api/generate.ts. */
 export const CONTEXT_BUDGET = 60_000;
 
+/** Paper order by `index`; papers stored before `index` existed keep the stored order. */
+export function inPaperOrder(chunks: StoredChunk[]): StoredChunk[] {
+  return chunks.every((c) => typeof c.index === 'number') ? [...chunks].sort((a, b) => a.index! - b.index!) : chunks;
+}
+
 /**
  * Build the model context for whole-paper features (summary, quiz, etc.).
  * Chunks are put in paper order. If the whole paper fits the budget it is
@@ -76,8 +81,7 @@ export const CONTEXT_BUDGET = 60_000;
  * the selection is still budgeted but is not the true opening or ending.
  */
 export function selectContext(chunks: StoredChunk[], budget = CONTEXT_BUDGET): string {
-  const hasIndex = chunks.every((c) => typeof c.index === 'number');
-  const ordered = hasIndex ? [...chunks].sort((a, b) => a.index! - b.index!) : chunks;
+  const ordered = inPaperOrder(chunks);
   const texts = ordered.map((c) => (typeof c.content === 'string' ? c.content : ''));
 
   const whole = texts.join('\n');
