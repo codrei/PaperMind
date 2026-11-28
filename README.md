@@ -72,6 +72,7 @@ Other commands:
 npm run build   # production build
 npm run lint    # TypeScript type check
 npm test        # unit tests (vitest)
+npm run eval:retrieval   # retrieval eval, no network (see eval/README.md)
 ```
 
 ## Environment variables
@@ -88,13 +89,15 @@ The Firebase web config is in `firebase-config.json`. A Firebase web config is n
 - `rankChunks`: ordering, case, short words, ties, default of 8
 - `toChunkDocs`: every saved chunk gets its position
 - `selectContext`: whole paper in order, cut-down spread that keeps the first and last chunks, the 60,000 character budget, old chunks with no position
+- `eval/lib.ts`: locating gold passages and chunk offsets, overlap, hit and full-hit scoring, strict parsing of judge verdicts
+- `chatPrompt`: the chat prompt text the eval relies on
 - `api/generate.ts`: method, origin, empty and oversized prompts, model allowlist, missing key, per-IP rate limit. The Gemini SDK is mocked, so the tests make no network calls.
 
 The tests do not cover the React components or the Firestore reads and writes.
 
 ## Limits
 
-- The answers have not been evaluated. I do not know how often they are correct.
+- The answers have not been evaluated yet (see Evaluation). I do not know how often they are correct.
 - One paper at a time. Chat only searches the paper you have open.
 - Lexical retrieval only matches words that appear in the paper. A question that uses different words (a paraphrase or a synonym) can miss the right chunk.
 - If the best chunks do not answer the question, the chat prompt lets the model answer from general knowledge. So not every chat answer comes from the paper.
@@ -103,9 +106,13 @@ The tests do not cover the React components or the Firestore reads and writes.
 - Scanned PDFs with no text layer do not work.
 - The public demo has the rate limits above, so it can refuse requests when it is busy.
 
-## Evaluation: not done yet
+## Evaluation
 
-There is no evaluation set. I have not measured retrieval quality (does the right chunk make the top 8) or answer quality (is the answer correct and supported by the paper). A next step would be a small set of papers with hand-written questions and expected passages, to score retrieval hit rate and check answers by hand.
+`eval/` has a small evaluation set: 3 CC BY 4.0 arXiv papers, 30 questions they answer and 12 they do not. The questions, reference answers and gold passages were written by an AI assistant and have not been checked by a human yet. See `eval/README.md` for the details and the weaknesses.
+
+Retrieval (measured 2026-11-28 with `npm run eval:retrieval`): the gold passage is in Paper Chat's top 8 chunks for 29 of 30 questions (hit@8 96.7%), and the top 8 hold the whole passage for 28 of 30 (93.3%). Eight random chunks would hit 20% of the time. The questions reuse the papers' wording, which suits lexical ranking, so treat this as an upper bound.
+
+Answers: not scored yet. `npm run eval:answers` (needs a Gemini key) asks Gemini with the app's chat prompt and grades each answer with an LLM judge, but it has not been run, so I still do not know how often the answers are correct.
 
 ## Author
 
