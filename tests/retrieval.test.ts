@@ -7,7 +7,7 @@ vi.mock('pdfjs-dist/build/pdf.worker.min.mjs?url', () => ({ default: '' }));
 vi.mock('mammoth', () => ({ default: {} }));
 
 import { chunkText, toChunkDocs } from '../src/lib/extract';
-import { rankChunks } from '../src/lib/gemini';
+import { chatPrompt, rankChunks } from '../src/lib/gemini';
 
 describe('chunkText', () => {
   it('returns no chunks for empty text', () => {
@@ -68,5 +68,13 @@ describe('toChunkDocs', () => {
     expect(docs).toHaveLength(450);
     expect(docs[0]).toEqual({ paperId: 'paper1', content: 'chunk 0', userId: 'user1', index: 0 });
     expect(docs.every((d, i) => d.index === i && d.content === chunks[i])).toBe(true);
+  });
+});
+
+describe('chatPrompt', () => {
+  it('keeps the chat prompt text the eval relies on, including its whitespace-only line', () => {
+    const p = chatPrompt('T', 'C', 'Q');
+    expect(p.startsWith('You are a Research Assistant helping a student understand a research paper titled "T".\n      \nContext from the paper:\nC\n\nUser question: Q\n\nInstructions:\n')).toBe(true);
+    expect(p.endsWith('- Format with markdown.')).toBe(true);
   });
 });

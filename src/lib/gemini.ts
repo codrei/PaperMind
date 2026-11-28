@@ -30,6 +30,23 @@ export async function generateText(
   return data.text ?? "";
 }
 
+/** The Paper Chat prompt. Shared with eval/answers.eval.ts so the eval asks
+ * Gemini exactly what the app asks. */
+export function chatPrompt(title: string, context: string, question: string): string {
+  return `You are a Research Assistant helping a student understand a research paper titled "${title}".
+      
+Context from the paper:
+${context}
+
+User question: ${question}
+
+Instructions:
+- Base your answer ONLY on the provided context if possible.
+- If the answer isn't in the context, state that and use your general knowledge to explain the concept related to the paper.
+- Use clear, academic yet accessible language.
+- Format with markdown.`;
+}
+
 /**
  * Lexical retrieval: rank chunks by how many of the query's terms they
  * contain and return the top k as grounding context.

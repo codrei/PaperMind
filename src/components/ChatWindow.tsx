@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Paper, ChatMessage } from '../types';
 import { Send, Bot, User as UserIcon, Loader2, Info, Quote } from 'lucide-react';
 import { db, logActivity } from '../lib/firebase';
-import { generateText, rankChunks, inPaperOrder, type StoredChunk } from '../lib/gemini';
+import { generateText, rankChunks, inPaperOrder, chatPrompt, type StoredChunk } from '../lib/gemini';
 import { collection, query, where, getDocs, addDoc, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { useAuth } from '../AuthWrapper';
 import { cn } from '../lib/utils';
@@ -72,18 +72,7 @@ export function ChatWindow({ paper }: ChatWindowProps) {
       ).join("\n\n");
 
       // 3. Call Gemini
-      const prompt = `You are a Research Assistant helping a student understand a research paper titled "${paper.title}".
-      
-Context from the paper:
-${context}
-
-User question: ${userMessage}
-
-Instructions:
-- Base your answer ONLY on the provided context if possible.
-- If the answer isn't in the context, state that and use your general knowledge to explain the concept related to the paper.
-- Use clear, academic yet accessible language.
-- Format with markdown.`;
+      const prompt = chatPrompt(paper.title, context, userMessage);
 
       const assistantMessage =
         (await generateText(prompt)) || "I'm sorry, I couldn't process that.";
