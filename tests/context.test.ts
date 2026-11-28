@@ -62,8 +62,7 @@ describe('inPaperOrder and edge cases', () => {
   });
   it('fits a paper whose length is exactly the budget', () => {
     const p = paper(3);
-    const whole = p.map((c) => c.content).join('
-');
+    const whole = p.map((c) => c.content).join('\n');
     expect(selectContext(p, whole.length)).toBe(whole);
   });
   it('keeps both ends and stays in order with room for only three chunks', () => {
