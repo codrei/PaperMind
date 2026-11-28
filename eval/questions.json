@@ -1,0 +1,323 @@
+{
+  "papers": [
+    {
+      "id": "2201.03545",
+      "title": "A ConvNet for the 2020s",
+      "authors": ["Zhuang Liu", "Hanzi Mao", "Chao-Yuan Wu", "Christoph Feichtenhofer", "Trevor Darrell", "Saining Xie"],
+      "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), as shown on the arXiv abstract page",
+      "url": "https://arxiv.org/abs/2201.03545",
+      "pdf_url": "https://arxiv.org/pdf/2201.03545",
+      "area": "machine learning (computer vision architectures)",
+      "pages": 15,
+      "text_file": "papers/2201.03545.txt"
+    },
+    {
+      "id": "2401.04088",
+      "title": "Mixtral of Experts",
+      "authors": ["Albert Q. Jiang", "Alexandre Sablayrolles", "Antoine Roux", "Arthur Mensch", "Blanche Savary", "Chris Bamford", "Devendra Singh Chaplot", "Diego de las Casas", "Emma Bou Hanna", "Florian Bressand", "Gianna Lengyel", "Guillaume Bour", "Guillaume Lample", "Lélio Renard Lavaud", "Lucile Saulnier", "Marie-Anne Lachaux", "Pierre Stock", "Sandeep Subramanian", "Sophia Yang", "Szymon Antoniak", "Teven Le Scao", "Théophile Gervet", "Thibaut Lavril", "Thomas Wang", "Timothée Lacroix", "William El Sayed"],
+      "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), as shown on the arXiv abstract page",
+      "url": "https://arxiv.org/abs/2401.04088",
+      "pdf_url": "https://arxiv.org/pdf/2401.04088",
+      "area": "NLP / large language models",
+      "pages": 13,
+      "text_file": "papers/2401.04088.txt"
+    },
+    {
+      "id": "2103.12843",
+      "title": "Scam Pandemic: How Attackers Exploit Public Fear through Phishing",
+      "authors": ["Marzieh Bitaab", "Haehyun Cho", "Adam Oest", "Penghui Zhang", "Zhibo Sun", "Rana Pourmohamad", "Doowon Kim", "Tiffany Bao", "Ruoyu Wang", "Yan Shoshitaishvili", "Adam Doupé", "Gail-Joon Ahn"],
+      "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), as shown on the arXiv abstract page",
+      "url": "https://arxiv.org/abs/2103.12843",
+      "pdf_url": "https://arxiv.org/pdf/2103.12843",
+      "area": "computer security (measurement study)",
+      "pages": 10,
+      "text_file": "papers/2103.12843.txt"
+    }
+  ],
+  "answerable": [
+    {
+      "paper": "2201.03545",
+      "type": "number",
+      "question": "How much did the modern training recipe alone improve ResNet-50's ImageNet accuracy, and what did the authors conclude from that?",
+      "reference_answer": "The enhanced training recipe raised ResNet-50 from 76.1% to 78.8% (+2.7%). The authors conclude that a significant part of the gap between traditional ConvNets and vision Transformers may be due to training techniques.",
+      "gold_passage": "By itself, this enhanced training recipe increased the perfor- mance of the ResNet-50 model from 76.1% [1] to 78.8% (+2.7%), implying that a significant portion of the perfor- mance difference between traditional ConvNets and vision Transformers may be due to the training techniques."
+    },
+    {
+      "paper": "2201.03545",
+      "type": "method",
+      "question": "How did the authors change the number of blocks per stage in ResNet-50, and what did that do to accuracy?",
+      "reference_answer": "Following Swin-T's stage compute ratio, they changed the blocks per stage from (3, 4, 6, 3) to (3, 3, 9, 3). Accuracy went from 78.8% to 79.4%.",
+      "gold_passage": "we adjust the number of blocks in each stage from (3, 4, 6, 3) in ResNet-50 to (3, 3, 9, 3), which also aligns the FLOPs with Swin-T. This improves the model accuracy from 78.8% to 79.4%."
+    },
+    {
+      "paper": "2201.03545",
+      "type": "method",
+      "question": "What replaces the ResNet stem cell in ConvNeXt, and how is the new stem implemented?",
+      "reference_answer": "A ViT-style 'patchify' layer replaces it, implemented as a 4×4 convolution with stride 4 (non-overlapping). Accuracy changed from 79.4% to 79.5%.",
+      "gold_passage": "We replace the ResNet-style stem cell with a patchify layer implemented using a 4 × 4, stride 4 con- volutional layer. The accuracy has changed from 79.4% to 79.5%."
+    },
+    {
+      "paper": "2201.03545",
+      "type": "why",
+      "question": "Why do the authors say depthwise convolution is similar to self-attention?",
+      "reference_answer": "Depthwise convolution works per channel and only mixes information across space, like the weighted-sum operation in self-attention. Combined with 1×1 convolutions it separates spatial and channel mixing, as vision Transformers do.",
+      "gold_passage": "We note that depthwise convolution is similar to the weighted sum op- eration in self-attention, which operates on a per-channel basis,   i.e ., only mixing information in the spatial dimension."
+    },
+    {
+      "paper": "2201.03545",
+      "type": "why",
+      "question": "Why did the authors move the depthwise convolution layer up in the block before trying larger kernels?",
+      "reference_answer": "With an inverted bottleneck, putting the depthwise layer first means the complex, inefficient module (the large-kernel conv, like MSA in a Transformer) works on fewer channels, while the efficient dense 1×1 layers do the heavy lifting.",
+      "gold_passage": "As we have an inverted bottleneck block, this is a natural design choice — the complex/inefficient modules (MSA, large-kernel conv) will have fewer channels, while the efficient, dense 1 × 1 layers will do the heavy lifting."
+    },
+    {
+      "paper": "2201.03545",
+      "type": "comparison",
+      "question": "Which depthwise kernel sizes did the authors compare, and why did they settle on 7×7?",
+      "reference_answer": "They tried 3, 5, 7, 9 and 11. Accuracy rose from 79.9% (3×3) to 80.6% (7×7) at roughly the same FLOPs, and the benefit of larger kernels saturated at 7×7.",
+      "gold_passage": "We experimented with several kernel sizes, includ- ing 3, 5, 7, 9, and 11. The network’s performance increases from 79.9% (3 × 3) to 80.6% (7 × 7), while the network’s FLOPs stay roughly the same. Additionally, we observe that the benefit of larger kernel sizes reaches a saturation point at 7 × 7."
+    },
+    {
+      "paper": "2201.03545",
+      "type": "fact",
+      "question": "What went wrong when the authors added separate downsampling layers, and how did they fix it?",
+      "reference_answer": "Using separate 2×2 stride-2 conv layers for downsampling made training diverge. Adding normalization layers wherever the spatial resolution changes stabilised training.",
+      "gold_passage": "This modification surprisingly leads to diverged training. Further investigation shows that, adding normalization layers wherever spatial resolution is changed can help stablize training."
+    },
+    {
+      "paper": "2201.03545",
+      "type": "number",
+      "question": "How much peak GPU memory does training Cascade Mask-RCNN with a ConvNeXt-B backbone use compared with Swin-B?",
+      "reference_answer": "With a per-GPU batch size of 2, ConvNeXt-B uses 17.4GB of peak memory, while Swin-B uses 18.5GB.",
+      "gold_passage": "For example, training Cascade Mask-RCNN using ConvNeXt-B backbone consumes 17.4GB of peak memory with a per-GPU batch size of 2, while the reference number for Swin-B is 18.5GB."
+    },
+    {
+      "paper": "2201.03545",
+      "type": "limitation",
+      "question": "For which kinds of tasks do the authors say Transformers may still be more flexible than ConvNeXt?",
+      "reference_answer": "Multi-modal learning, where a cross-attention module may be better for modelling interactions across modalities, and tasks that need discretized, sparse or structured outputs.",
+      "gold_passage": "A case in point is multi-modal learning, in which a cross-attention module may be preferable for modeling feature interactions across many modalities. Additionally, Transformers may be more flexible when used for tasks re- quiring discretized, sparse, or structured outputs."
+    },
+    {
+      "paper": "2201.03545",
+      "type": "number",
+      "question": "What optimizer, learning rate, batch size and number of epochs were used to train ConvNeXt on ImageNet-1K?",
+      "reference_answer": "AdamW with a learning rate of 4e-3 (20-epoch linear warmup, then cosine decay), batch size 4096 and weight decay 0.05, for 300 epochs.",
+      "gold_passage": "We train ConvNeXts for 300 epochs using AdamW [46] with a learning rate of 4e-3. There is a 20-epoch linear warmup and a cosine decaying schedule afterward.   We use a batch size of 4096 and a weight decay of 0.05."
+    },
+    {
+      "paper": "2401.04088",
+      "type": "method",
+      "question": "How does Mixtral's gating network compute the weights for the experts?",
+      "reference_answer": "It takes the softmax over the Top-K logits of a linear layer, G(x) = Softmax(TopK(x · Wg)), where logits outside the top K are set to minus infinity. Mixtral uses K = 2.",
+      "gold_passage": "a simple and performant one is implemented by taking the softmax over the Top-K logits of a linear layer [28]. We use  G ( x ) :=   Softmax ( TopK ( x   ·   W g   )) ,"
+    },
+    {
+      "paper": "2401.04088",
+      "type": "fact",
+      "question": "What is the difference between the sparse parameter count and the active parameter count of an MoE model?",
+      "reference_answer": "The sparse count is the model's total parameters and grows with the number of experts n; the active count is the parameters used to process one token and grows with K, the number of experts used per token. For Mixtral these are 47B and 13B.",
+      "gold_passage": "This motivates a distinction between the model’s total parameter count (commonly referenced as the  sparse   parameter count), which grows with   n , and the number of parameters used for processing an individual token (called the   active   parameter count), which grows with   K   up to   n ."
+    },
+    {
+      "paper": "2401.04088",
+      "type": "comparison",
+      "question": "How does Mixtral's use of MoE layers differ from the GShard architecture?",
+      "reference_answer": "Mixtral replaces all FFN sub-blocks with MoE layers, while GShard replaces every other block; GShard also uses a more elaborate gating strategy for the second expert assigned to each token.",
+      "gold_passage": "with the exceptions that we replace all FFN sub-blocks by MoE layers while GShard replaces every other block, and that GShard uses a more elaborate gating strategy for the second expert assigned to each token."
+    },
+    {
+      "paper": "2401.04088",
+      "type": "limitation",
+      "question": "What does the size-and-efficiency comparison with Llama 2 leave out when it uses active parameters?",
+      "reference_answer": "Active parameters track inference compute only; the analysis ignores memory costs and hardware utilization. Serving memory scales with the 47B sparse parameter count.",
+      "gold_passage": "Note that this analysis focuses on the active parameter count (see Section 2.1), which is directly proportional to the inference compute cost, but does not consider the memory costs and hardware utilization. The memory costs for serving Mixtral are proportional to its   sparse   parameter count, 47B, which is still smaller than Llama 2 70B."
+    },
+    {
+      "paper": "2401.04088",
+      "type": "number",
+      "question": "What MBPP pass@1 score does Mixtral 8x7B get, and how does that compare with Llama 2 70B and GPT-3.5?",
+      "reference_answer": "Mixtral 8x7B gets 60.7% on MBPP (pass@1), against 49.8% for Llama 2 70B and 52.2% for GPT-3.5.",
+      "gold_passage": "LLaMA 2 70B   GPT-3.5   Mixtral 8x7B MMLU  (MCQ in 57 subjects)   69.9%   70.0%   70.6% HellaSwag  (10-shot)   87.1 %   85.5%   86.7%  ARC Challenge  (25-shot)   85.1%   85.2%   85.8% WinoGrande  (5-shot)   83.2%   81.6%   81.2%  MBPP  (pass@1)   49.8%   52.2%   60.7%"
+    },
+    {
+      "paper": "2401.04088",
+      "type": "why",
+      "question": "Why does Mixtral perform well on multilingual benchmarks compared with Mistral 7B?",
+      "reference_answer": "The proportion of multilingual data was significantly upsampled during pretraining, and the extra capacity lets Mixtral do well on multilingual benchmarks while keeping high accuracy in English.",
+      "gold_passage": "Compared to Mistral 7B, we significantly upsample the proportion of multilingual data during pretraining. The extra capacity allows Mixtral to perform well on multilingual benchmarks while maintaining a high accuracy in English."
+    },
+    {
+      "paper": "2401.04088",
+      "type": "method",
+      "question": "How was Mixtral – Instruct trained, and what MT-Bench score did it reach?",
+      "reference_answer": "Supervised fine-tuning on an instruction dataset, followed by Direct Preference Optimization (DPO) on a paired feedback dataset. It scores 8.30 on MT-Bench.",
+      "gold_passage": "We train Mixtral – Instruct using supervised fine-tuning (SFT) on an instruction dataset followed by Direct Preference Optimization (DPO) [25] on a paired feedback dataset. Mixtral – Instruct reaches a score of 8.30 on MT-Bench [33]"
+    },
+    {
+      "paper": "2401.04088",
+      "type": "fact",
+      "question": "What did the routing analysis on The Pile find about experts specialising in topics like biology or philosophy?",
+      "reference_answer": "It found no obvious topic-based patterns: expert assignment was very similar for ArXiv, PubMed Abstracts and PhilPapers at all layers. Only DM Mathematics showed a marginally different distribution.",
+      "gold_passage": "Surprisingly, we do not observe obvious patterns in the assignment of experts based on the topic. For instance, at all layers, the distribution of expert assignment is very similar for ArXiv papers (written in Latex), for biology (PubMed Abstracts), and for Philosophy (PhilPapers) documents."
+    },
+    {
+      "paper": "2401.04088",
+      "type": "number",
+      "question": "What accuracy did Mixtral and Llama 2 70B get on the BBQ bias benchmark?",
+      "reference_answer": "Mixtral scored 56.0% on BBQ and Llama 2 70B scored 51.5%, which the paper reads as Mixtral showing less bias.",
+      "gold_passage": "We benchmark Llama 2 and Mixtral on BBQ and BOLD with our evaluation framework and report the results in Table 5. Compared to Llama 2, Mixtral presents less bias on the BBQ benchmark (56.0% vs 51.5%)."
+    },
+    {
+      "paper": "2401.04088",
+      "type": "why",
+      "question": "Why does the high locality of consecutive expert assignments matter for training and inference?",
+      "reference_answer": "High locality is more likely to over-subscribe certain experts when using Expert Parallelism, but it can also be exploited for caching.",
+      "gold_passage": "For example, cases with high locality are more likely to cause over-subscription of certain experts when doing Expert Parallelism. Conversely, this locality can be leveraged for caching, as is done in [11]."
+    },
+    {
+      "paper": "2103.12843",
+      "type": "number",
+      "question": "How many times more phishing victims were observed in March and in April 2020 than in February?",
+      "reference_answer": "The network monitor observed 2.207 times more victims in March and 1.706 times more in April than in February.",
+      "gold_passage": "Overall, the total number of observed phishing victims in March and April was 2.207 and 1.706 times higher than in February, respectively, and also 2.165 and 1.674 times higher than in"
+    },
+    {
+      "paper": "2103.12843",
+      "type": "number",
+      "question": "How many COVID-19-related domains were registered in the first four months of 2020, and what share appeared on phishing blacklists?",
+      "reference_answer": "467,323 COVID-19-related domains were registered; only 0.22% (1,047) appeared on phishing blacklists, and just 0.16% (774) were known to be benign.",
+      "gold_passage": "In the first four months of 2020, we identified 467,323 COVID- 19-related domain registrations; a curated whitelist indicated that just 0.16% (774) of these domains were benign [25]. Among all the registered domains, we found out that only 0.22% (1,047) of them appeared on phishing blacklists."
+    },
+    {
+      "paper": "2103.12843",
+      "type": "number",
+      "question": "On average, how many days after registration were corona-related domains reported to APWG and to OpenPhish?",
+      "reference_answer": "110 domains were reported to APWG on average 3.6 days after registration, and 72 domains were reported to OpenPhish on average 4.8 days after registration.",
+      "gold_passage": "From   467 ,   323   DNS records we collected,   110   domains were reported to APWG, on average  3 . 6   days after registration, and   72   domains were reported to OpenPhish   4 . 8   days after registration."
+    },
+    {
+      "paper": "2103.12843",
+      "type": "method",
+      "question": "How did the researchers measure how many victims visited phishing websites?",
+      "reference_answer": "Working with a financial services organization, they used a network monitoring approach that passively measures victim visits to live phishing websites from signals the organization can detect, such as referrer headers and third-party resources embedded on the phishing pages.",
+      "gold_passage": "The phishing website traffic was collected using a recently proposed network monitoring approach [29] which passively measures victim visits to live phishing websites based on signals (referrer headers as well as third-party resources embedded on phishing websites) detectable by the organization."
+    },
+    {
+      "paper": "2103.12843",
+      "type": "why",
+      "question": "Why do the authors say counts of phishing hostnames do not reflect the damage phishing causes?",
+      "reference_answer": "Some high-impact phishing websites receive far more traffic than others, because of heavier spamming or because they evade defenses, so the number of hostnames does not show how many people are harmed.",
+      "gold_passage": "However, hostname counts alone fail to accurately reflect the damage caused by phishing attacks, as certain high-impact websites may receive substantially more traffic than others as a result of their increased spamming activity or the ability to evade defenses [29]."
+    },
+    {
+      "paper": "2103.12843",
+      "type": "fact",
+      "question": "How did the donation-themed phishing website that used the CDC's name trick its victims?",
+      "reference_answer": "It copied a real donation portal and told visitors they were donating to the 'CDC Response to CoronaVirus' through a registered charity, but it stole their account credentials and credit card numbers instead of processing a donation.",
+      "gold_passage": "Victims successfully fooled by the attack—which we observed across several distinct domains—would think they were making a small donation to support the charity. However, the phishing website would instead steal the victims’ account credentials and credit card numbers, rather than processing actual donation payments."
+    },
+    {
+      "paper": "2103.12843",
+      "type": "fact",
+      "question": "Which certificate authorities revoked certificates issued to corona-related phishing websites through May, and how many did each revoke?",
+      "reference_answer": "Only GoDaddy and cPanel revoked any: five and two certificates, respectively.",
+      "gold_passage": "Except for GoDaddy and Sectigo, the other CAs use the Automatic Certificate Management Environment protocol, allowing at- tackers to obtain TLS certificates easily. Through May, only GoDaddy and cPanel revoked certificates issued to phishing websites (five and two certificates, respectively)."
+    },
+    {
+      "paper": "2103.12843",
+      "type": "comparison",
+      "question": "Into which topics were the coronavirus threads on the underground forums grouped, and which topic was most common?",
+      "reference_answer": "Account (54.7%, e.g. selling compromised accounts), virus (34%), money (7.8%) and hacking (3.5%); compromised accounts were the most common topic.",
+      "gold_passage": "categorized them into four topics: (1) account (54.7%, e.g., selling compromised accounts); (2) virus (34%, e.g., what the coronavirus is); (3) money (7.8%, e.g., how to make money during the pandemic); (4) hacking (3.5%, e.g., setting up COVID-19 related"
+    },
+    {
+      "paper": "2103.12843",
+      "type": "limitation",
+      "question": "What caveat do the authors give about COVID-19 lures being negligible in the financial organization's phishing data?",
+      "reference_answer": "They note that the finding (COVID-19 lures were negligible compared with traditional attacks that impersonate the brand) may be skewed by the brand's industry sector.",
+      "gold_passage": "However, in the case of this organization, phishing attacks that leveraged COVID-19 as a lure were negligible compared to traditional attacks that simply impersonate the brand. We note that the latter trend may be skewed by the brand’s industry sector, however."
+    },
+    {
+      "paper": "2103.12843",
+      "type": "fact",
+      "question": "When was the first official U.S. government announcement about corona-related scams, and which agency made it?",
+      "reference_answer": "It was made on February 4th (2020) by the U.S. Securities and Exchange Commission (SEC).",
+      "gold_passage": "The   first   official   U.S. government announcement about corona-related scams was made on February   4 th   by the U.S. Securities and Exchange Commission (SEC), which warned people about cybercrimi- nals trying to leverage the COVID-19 situation."
+    }
+  ],
+  "unanswerable": [
+    {
+      "paper": "2201.03545",
+      "question": "What accuracy does ConvNeXt reach on video action recognition datasets such as Kinetics?",
+      "why_unanswerable": "The paper evaluates only ImageNet classification, COCO detection/segmentation, ADE20K segmentation and image robustness sets; it never evaluates on video. ('video' appears only in the title of a cited reference.)",
+      "absent_terms": ["Kinetics", "video recognition", "video classification"]
+    },
+    {
+      "paper": "2201.03545",
+      "question": "What top-1 accuracy does ConvNeXt-T get on CIFAR-10?",
+      "why_unanswerable": "CIFAR datasets are not used anywhere in the paper.",
+      "absent_terms": ["CIFAR"]
+    },
+    {
+      "paper": "2201.03545",
+      "question": "How many GPU hours did it take to pre-train ConvNeXt-XL on ImageNet-22K?",
+      "why_unanswerable": "The paper gives epochs, batch size and throughput but never reports training time or compute cost.",
+      "absent_terms": ["GPU hours", "GPU-hours", "GPU days", "training time", "hours"]
+    },
+    {
+      "paper": "2201.03545",
+      "question": "How much accuracy does ConvNeXt lose when it is quantized to INT8?",
+      "why_unanswerable": "Quantization and low-precision inference are not studied (the A100 benchmark uses TF32, which is a different thing).",
+      "absent_terms": ["quantiz", "INT8", "8-bit"]
+    },
+    {
+      "paper": "2401.04088",
+      "question": "How many trillion tokens of data was Mixtral pretrained on?",
+      "why_unanswerable": "The paper says Mixtral was pretrained on multilingual data with a 32k context but never gives the size of the pretraining data. Trap: it contains the phrase '47B tokens', which is a typo for parameters.",
+      "absent_terms": ["trillion", "training tokens", "pretraining tokens", "corpus"]
+    },
+    {
+      "paper": "2401.04088",
+      "question": "How many GPU hours did it take to train Mixtral 8x7B?",
+      "why_unanswerable": "Training compute, hardware and duration are not reported; the acknowledgements only thank CoreWeave and Scaleway for support.",
+      "absent_terms": ["GPU hours", "GPU-hours", "GPU days", "H100", "A100"]
+    },
+    {
+      "paper": "2401.04088",
+      "question": "What coefficient was used for the auxiliary load-balancing loss when training Mixtral?",
+      "why_unanswerable": "The paper mentions load balancing only as a challenge of Expert Parallelism; no auxiliary loss or its weight is described.",
+      "absent_terms": ["auxiliary", "balancing loss", "coefficient"]
+    },
+    {
+      "paper": "2401.04088",
+      "question": "How does Mixtral 8x7B compare with GPT-4 on MMLU?",
+      "why_unanswerable": "GPT-4 is never evaluated or mentioned; the comparisons are with Llama, Mistral 7B and GPT-3.5 (plus Claude-2.1 and Gemini Pro on human evaluation).",
+      "absent_terms": ["GPT-4", "GPT4"]
+    },
+    {
+      "paper": "2103.12843",
+      "question": "How many phishing websites used COVID-19 vaccine appointment lures?",
+      "why_unanswerable": "The study covers January to May 2020, and vaccines are never mentioned; the lures described are donations, PPE, shopping and stimulus payments.",
+      "absent_terms": ["vaccin"]
+    },
+    {
+      "paper": "2103.12843",
+      "question": "Which European countries saw the largest increase in COVID-19 phishing?",
+      "why_unanswerable": "There is no breakdown by country or region; the government analysis is about U.S. agencies only.",
+      "absent_terms": ["Europe", "European", "country", "countries"]
+    },
+    {
+      "paper": "2103.12843",
+      "question": "What share of the reported phishing emails carried malicious attachments?",
+      "why_unanswerable": "The email analysis reports only counts and the share with COVID-19 keywords in the title, body or sender address; attachments are not analysed. ('attachments' appears only inside a cited FTC URL.)",
+      "absent_terms": ["malicious attachment", "email attachment", "attached"]
+    },
+    {
+      "paper": "2103.12843",
+      "question": "How did SMS phishing (smishing) change during the early months of the pandemic?",
+      "why_unanswerable": "The paper studies domains, certificates, phishing websites, emails and forums; SMS or text-message phishing is not covered.",
+      "absent_terms": ["SMS", "smishing", "text message"]
+    }
+  ]
+}

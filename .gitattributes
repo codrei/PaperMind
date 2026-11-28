@@ -1,0 +1,2 @@
+# Paper texts are the exact characters the app chunks: keep them byte for byte (no CRLF conversion)
+eval/papers/*.txt -text
