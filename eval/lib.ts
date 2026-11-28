@@ -108,3 +108,16 @@ export function randomHitChance(n: number, g: number, k: number): number {
 }
 
 export const pct = (n: number, d: number) => (d ? Math.round((1000 * n) / d) / 10 : 0);
+
+/**
+ * Parse a judge verdict strictly: a JSON object with a boolean for each key and
+ * a string `reason`. A code fence around the JSON is tolerated. Throws otherwise.
+ */
+export function parseVerdict(raw: string, keys: string[]): Record<string, boolean | string> {
+  const body = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  const v = JSON.parse(body) as Record<string, unknown>;
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('verdict is not a JSON object');
+  for (const k of keys) if (typeof v[k] !== 'boolean') throw new Error(`verdict field "${k}" is not true or false`);
+  if (typeof v.reason !== 'string') throw new Error('verdict has no reason');
+  return Object.fromEntries([...keys, 'reason'].map((k) => [k, v[k] as boolean | string]));
+}

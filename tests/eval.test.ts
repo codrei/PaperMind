@@ -7,7 +7,7 @@ vi.mock('mammoth', () => ({ default: {} }));
 
 import { chunkText } from '../src/lib/extract';
 import {
-  bestOverlap, chunkSpans, covers, findPassage, firstOverlapRank, overlap, randomHitChance, rankedIndices, scoreAt,
+  bestOverlap, chunkSpans, covers, findPassage, firstOverlapRank, overlap, parseVerdict, randomHitChance, rankedIndices, scoreAt,
 } from '../eval/lib';
 
 const letters = (n: number) => Array.from({ length: n }, (_, i) => String.fromCharCode(97 + (i % 26))).join('');
@@ -84,5 +84,21 @@ describe('scoring', () => {
     expect(randomHitChance(10, 1, 1)).toBeCloseTo(0.1);
     expect(randomHitChance(10, 2, 2)).toBeCloseTo(1 - (8 / 10) * (7 / 9));
     expect(randomHitChance(5, 1, 8)).toBe(1);
+  });
+});
+
+describe('parseVerdict', () => {
+  const keys = ['correct', 'grounded'];
+  it('accepts a strict verdict, with or without a code fence, and drops extra fields', () => {
+    const v = { correct: true, grounded: false, reason: 'r', extra: 1 };
+    expect(parseVerdict(JSON.stringify(v), keys)).toEqual({ correct: true, grounded: false, reason: 'r' });
+    expect(parseVerdict('```json\n' + JSON.stringify(v) + '\n```', keys)).toEqual({ correct: true, grounded: false, reason: 'r' });
+  });
+
+  it('rejects non-boolean fields, a missing reason and non-JSON', () => {
+    expect(() => parseVerdict('{"correct":"yes","grounded":true,"reason":"r"}', keys)).toThrow(/correct/);
+    expect(() => parseVerdict('{"correct":true,"grounded":true}', keys)).toThrow(/reason/);
+    expect(() => parseVerdict('[]', keys)).toThrow();
+    expect(() => parseVerdict('Correct: yes', keys)).toThrow();
   });
 });
