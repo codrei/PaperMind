@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Paper } from '../types';
 import { 
   ArrowLeft, FileText, Layout, MessageSquare, 
-  Sparkles, ListChecks, Brain, Share2, Download,
+  Sparkles, ListChecks, Brain, Share2,
   ExternalLink, ChevronRight, Activity, Zap
 } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -36,13 +36,6 @@ export function PaperDetail({ paper, onBack }: PaperDetailProps) {
     });
   };
 
-  const handleDownload = () => {
-    toast.info("Extracting PDF from archive...", {
-      description: "Note: In this preview, PDF local storage is temporary."
-    });
-    // In a production environment with Firebase Storage, we would use paper.fileUrl
-  };
-
   const tabs: { id: Tab; label: string; icon: any }[] = [
     { id: 'chat', label: 'Paper Chat', icon: MessageSquare },
     { id: 'summary', label: 'AI Summary', icon: Layout },
@@ -72,12 +65,6 @@ export function PaperDetail({ paper, onBack }: PaperDetailProps) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 ml-11 sm:ml-0">
-          <button 
-            onClick={handleDownload}
-            className="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold bg-background border border-border text-muted-foreground hover:text-foreground hover:border-muted-foreground/30 rounded-full transition-all whitespace-nowrap"
-          >
-            <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> PDF
-          </button>
           <button 
             onClick={handleShare}
             className="flex items-center gap-2 px-4 sm:px-5 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold bg-accent hover:bg-accent-hover text-accent-fg rounded-full transition-all shadow-lg whitespace-nowrap"
