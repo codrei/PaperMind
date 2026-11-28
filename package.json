@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval:retrieval": "vite-node --config eval/vite.config.ts eval/retrieval.eval.ts",
+    "eval:answers": "vite-node --config eval/vite.config.ts eval/answers.eval.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
