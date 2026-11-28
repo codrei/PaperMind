@@ -42,7 +42,7 @@ export function Dashboard({ papers, isLoading, onSelectPaper }: DashboardProps) 
     try {
       // 1. Extract text in the browser — no upload server needed.
       // Lazy-loaded so the PDF engine isn't in the initial bundle.
-      const { extractFileText } = await import('../lib/extract');
+      const { extractFileText, toChunkDocs } = await import('../lib/extract');
       const { chunks, metadata } = await extractFileText(file);
 
       if (!chunks || chunks.length === 0) {
@@ -60,18 +60,14 @@ export function Dashboard({ papers, isLoading, onSelectPaper }: DashboardProps) 
 
       // 3. Store chunks in Firestore using Batches (max 500 per batch)
       const batchSize = 400;
-      for (let i = 0; i < chunks.length; i += batchSize) {
+      const chunkDocs = toChunkDocs(chunks, paperRef.id, user.uid);
+      for (let i = 0; i < chunkDocs.length; i += batchSize) {
         const batch = writeBatch(db);
-        const currentChunks = chunks.slice(i, i + batchSize);
-        
+        const currentChunks = chunkDocs.slice(i, i + batchSize);
+
         currentChunks.forEach((chunk) => {
           const chunkRef = doc(collection(db, `papers/${paperRef.id}/chunks`));
-          batch.set(chunkRef, {
-            paperId: paperRef.id,
-            content: chunk,
-            userId: user.uid,
-            createdAt: serverTimestamp()
-          });
+          batch.set(chunkRef, { ...chunk, createdAt: serverTimestamp() });
         });
         
         await batch.commit();

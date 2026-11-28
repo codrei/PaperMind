@@ -23,6 +23,12 @@ export function chunkText(text: string, size = 1000, overlap = 200): string[] {
   return chunks;
 }
 
+// Firestore fields for each chunk. `index` is the chunk's position in the
+// paper; Firestore document IDs are random, so this is the only stored order.
+export function toChunkDocs(chunks: string[], paperId: string, userId: string) {
+  return chunks.map((content, index) => ({ paperId, content, userId, index }));
+}
+
 export async function extractFileText(file: File): Promise<ExtractResult> {
   const name = file.name.toLowerCase();
   const buffer = await file.arrayBuffer();

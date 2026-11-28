@@ -6,7 +6,7 @@ vi.mock('pdfjs-dist', () => ({ GlobalWorkerOptions: {} }));
 vi.mock('pdfjs-dist/build/pdf.worker.min.mjs?url', () => ({ default: '' }));
 vi.mock('mammoth', () => ({ default: {} }));
 
-import { chunkText } from '../src/lib/extract';
+import { chunkText, toChunkDocs } from '../src/lib/extract';
 import { rankChunks } from '../src/lib/gemini';
 
 describe('chunkText', () => {
@@ -58,5 +58,15 @@ describe('rankChunks', () => {
   it('returns 8 chunks by default', () => {
     const many = Array.from({ length: 20 }, (_, i) => `chunk ${i}`);
     expect(rankChunks('chunk', many)).toHaveLength(8);
+  });
+});
+
+describe('toChunkDocs', () => {
+  it('stores each chunk with its position in the paper', () => {
+    const chunks = Array.from({ length: 450 }, (_, i) => `chunk ${i}`); // more than one 400-chunk batch
+    const docs = toChunkDocs(chunks, 'paper1', 'user1');
+    expect(docs).toHaveLength(450);
+    expect(docs[0]).toEqual({ paperId: 'paper1', content: 'chunk 0', userId: 'user1', index: 0 });
+    expect(docs.every((d, i) => d.index === i && d.content === chunks[i])).toBe(true);
   });
 });
