@@ -1,72 +1,107 @@
-# 📚 PaperMind — AI Research-Paper Assistant
+# PaperMind
 
-**Live:** <https://papermind-sand.vercel.app>
+A study tool for research papers. You upload a paper and get a summary, flashcards, a practice quiz, and a chat that answers from the paper's text.
 
-Turns a dense research paper into an interactive study session: AI summaries,
-beginner-friendly explanations, auto-generated flashcards and quizzes, and a
-chat that answers questions **grounded in the paper's own text** via
-retrieval-augmented generation.
+Live demo: https://papermind-sand.vercel.app (sign in with Google)
 
-## ✨ Features
+## What it does
 
-- **Upload** a PDF or DOCX — text is extracted **entirely in the browser**
-  (pdf.js / mammoth), chunked with overlap, and stored per-user
-- **Summarize** — structured overview, key contributions, and plain-language
-  explanations
-- **Chat with the paper** — every question retrieves the most relevant chunks
-  (top-k ranking) and the answer is grounded on them
-- **Flashcards & quizzes** — generated from the paper, saved to your library
-- **Auth & persistence** — Firebase authentication; papers, chunks, decks, and
-  chat history live in Firestore
+- Upload one PDF or DOCX at a time. The text is extracted in the browser with pdf.js and mammoth.
+- The text is split into chunks of 1,000 characters with 200 characters of overlap. The chunks are saved in Firestore.
+- Paper Chat: your question is matched against every chunk of the paper. The 8 best chunks go into the prompt.
+- AI Summary, Architecture, Insights, Practice Quiz and Flashcards: each one sends 5 stored chunks to the model and asks for a structured answer.
+- Quizzes, flashcards, chat messages and an activity log are saved per user.
 
-## 🏗️ Architecture
+## Architecture
 
 ```
-[React SPA (Vite + Tailwind)]
-   │  in-browser PDF/DOCX text extraction (lazy-loaded pdf.js / mammoth)
-   ▼
-[Firebase Auth + Firestore]        papers · chunks · messages · decks
-   │  top-k lexical retrieval over the paper's chunks (client)
-   ▼
-[/api/generate — Vercel serverless function]
-   │  origin allowlist · rate limiting · prompt caps · model allowlist
-   ▼
-[Google Gemini]                    gemini-3.5-flash
+Browser (React, TypeScript, Vite, Tailwind)
+  - extracts text from the file, chunks it
+  - ranks chunks for a chat question (lexical, see below)
+  - reads and writes Firestore
+        |
+        | POST /api/generate  { prompt, json, model }
+        v
+Vercel serverless function (api/generate.ts)
+  - holds GEMINI_API_KEY, never sent to the browser
+  - checks origin, model, prompt size, rate limits
+        |
+        v
+Google Gemini (gemini-3.5-flash)
 ```
 
-Two deliberate decisions:
+Firebase is used for three things:
 
-1. **No upload server.** Text extraction runs in the browser, so the app
-   deploys as a static site plus one tiny function — nothing to keep alive,
-   no server file-size limits, and the parsing step costs nothing.
-2. **The Gemini key never ships to the client.** All generation goes through
-   `api/generate.ts`, which holds the key server-side and protects itself
-   with an origin allowlist, per-IP + global rate limits, and a prompt-size
-   cap.
+- Authentication: Google sign-in.
+- Firestore: papers, chunks, chat messages, quizzes, flashcards, activity log. `firestore.rules` limits each user to their own data.
+- Analytics: page views and a few usage events (upload, chat, quiz, flashcard).
 
-## 🛠️ Stack
+Firebase Storage is not used. The original file is not uploaded, only its text.
 
-React 19 · TypeScript · Vite · Tailwind CSS 4 · Firebase (Auth + Firestore) ·
-Google Gemini (`@google/genai`) · pdf.js · mammoth · Vercel
+### Retrieval
 
-## 🚀 Run locally
+Retrieval is lexical, not embeddings. `rankChunks` in `src/lib/gemini.ts` lowercases the question, keeps words of 3 or more letters or digits, and scores each chunk by how many of those words it contains. Ties keep their stored order. The top 8 chunks become the context.
+
+### The proxy
+
+`api/generate.ts` is the only place that talks to Gemini. It:
+
+- allows requests from the live site and from localhost only
+- accepts two model names and falls back to gemini-3.5-flash for anything else
+- rejects prompts over 200,000 characters
+- rate limits to 30 requests per IP per 10 minutes and 150 requests in total per hour
+
+The rate limits are kept in memory, so they reset when the function cold starts.
+
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-The dev server proxies `/api/*` to the deployed function, so you don't need a
-key locally. To run the function itself locally, use `vercel dev` with
-`GEMINI_API_KEY` in your environment (see `.env.example`).
+The dev server forwards `/api` to the deployed function at papermind-sand.vercel.app, so you do not need a Gemini key to run the frontend.
 
-## 🔐 Deployment
+Other commands:
 
-Push to `main` → Vercel builds the Vite app and the `api/` function.
-One environment variable is required: **`GEMINI_API_KEY`** (server-side).
+```bash
+npm run build   # production build
+npm run lint    # TypeScript type check
+npm test        # unit tests (vitest)
+```
 
-## 👤 Author
+## Environment variables
 
-**Marco Andrei R. Belen** — Computer Science (Machine Learning) student, NU Lipa
+- `GEMINI_API_KEY`: server side only, read by `api/generate.ts`. Set it in the Vercel project settings. See `.env.example`.
+
+The Firebase web config is in `firebase-config.json`. A Firebase web config is not a secret. Access is controlled by Firebase Auth and the Firestore rules.
+
+## Tests
+
+`tests/` has unit tests for:
+
+- `chunkText`: chunk sizes, overlap, no text lost
+- `rankChunks`: ordering, case, short words, ties, default of 8
+- `api/generate.ts`: method, origin, empty and oversized prompts, model allowlist, missing key, per-IP rate limit. The Gemini SDK is mocked, so the tests make no network calls.
+
+The tests do not cover the React components or the Firestore reads and writes.
+
+## Limits
+
+- The answers have not been evaluated. I do not know how often they are correct.
+- One paper at a time. Chat only searches the paper you have open.
+- Lexical retrieval only matches words that appear in the paper. A question that uses different words (a paraphrase or a synonym) can miss the right chunk.
+- If the best chunks do not answer the question, the chat prompt lets the model answer from general knowledge. So not every chat answer comes from the paper.
+- Summary, quiz, flashcards, insights and architecture use 5 chunks, about 5,000 characters, not the whole paper. Chunks are saved without a position number, so these 5 are not guaranteed to be the start of the paper.
+- Scanned PDFs with no text layer do not work.
+- The public demo has the rate limits above, so it can refuse requests when it is busy.
+
+## Evaluation: not done yet
+
+There is no evaluation set. I have not measured retrieval quality (does the right chunk make the top 8) or answer quality (is the answer correct and supported by the paper). A next step would be a small set of papers with hand-written questions and expected passages, to score retrieval hit rate and check answers by hand.
+
+## Author
+
+Marco Andrei R. Belen, Computer Science (Machine Learning) student, NU Lipa
 
 [Portfolio](https://marcobelen.vercel.app) · [GitHub](https://github.com/codrei) · [LinkedIn](https://www.linkedin.com/in/marco-andrei-belen/)
