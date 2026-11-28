@@ -7,9 +7,9 @@ Live demo: https://papermind-sand.vercel.app (sign in with Google)
 ## What it does
 
 - Upload one PDF or DOCX at a time. The text is extracted in the browser with pdf.js and mammoth.
-- The text is split into chunks of 1,000 characters with 200 characters of overlap. The chunks are saved in Firestore.
+- The text is split into chunks of 1,000 characters with 200 characters of overlap. The chunks are saved in Firestore, each with its position in the paper.
 - Paper Chat: your question is matched against every chunk of the paper. The 8 best chunks go into the prompt.
-- AI Summary, Architecture, Insights, Practice Quiz and Flashcards: each one sends 5 stored chunks to the model and asks for a structured answer.
+- AI Summary, Architecture, Insights, Practice Quiz and Flashcards: each one sends the paper's text in order, up to 60,000 characters, and asks for a structured answer. A longer paper is cut down to its opening, its ending and an even spread of the middle (see below).
 - Quizzes, flashcards, chat messages and an activity log are saved per user.
 
 ## Architecture
@@ -41,6 +41,10 @@ Firebase Storage is not used. The original file is not uploaded, only its text.
 ### Retrieval
 
 Retrieval is lexical, not embeddings. `rankChunks` in `src/lib/gemini.ts` lowercases the question, keeps words of 3 or more letters or digits, and scores each chunk by how many of those words it contains. Ties keep their stored order. The top 8 chunks become the context.
+
+### Whole-paper context
+
+`selectContext` in `src/lib/gemini.ts` builds the context for the summary, quiz, flashcards, insights and architecture. It sorts the chunks by their stored position. If all of them fit in 60,000 characters (about 15,000 tokens) they are all sent. If not, it keeps the first quarter of the slots for the opening chunks, the last quarter for the closing chunks, and spreads the rest evenly over the middle, still in order.
 
 ### The proxy
 
@@ -82,6 +86,8 @@ The Firebase web config is in `firebase-config.json`. A Firebase web config is n
 
 - `chunkText`: chunk sizes, overlap, no text lost
 - `rankChunks`: ordering, case, short words, ties, default of 8
+- `toChunkDocs`: every saved chunk gets its position
+- `selectContext`: whole paper in order, cut-down spread that keeps the first and last chunks, the 60,000 character budget, old chunks with no position
 - `api/generate.ts`: method, origin, empty and oversized prompts, model allowlist, missing key, per-IP rate limit. The Gemini SDK is mocked, so the tests make no network calls.
 
 The tests do not cover the React components or the Firestore reads and writes.
@@ -92,7 +98,8 @@ The tests do not cover the React components or the Firestore reads and writes.
 - One paper at a time. Chat only searches the paper you have open.
 - Lexical retrieval only matches words that appear in the paper. A question that uses different words (a paraphrase or a synonym) can miss the right chunk.
 - If the best chunks do not answer the question, the chat prompt lets the model answer from general knowledge. So not every chat answer comes from the paper.
-- Summary, quiz, flashcards, insights and architecture use 5 chunks, about 5,000 characters, not the whole paper. Chunks are saved without a position number, so these 5 are not guaranteed to be the start of the paper.
+- Summary, quiz, flashcards, insights and architecture see at most 60,000 characters. For a long paper that is a sample, not the whole text. The chunks overlap by 200 characters, so part of that budget is repeated text. The "ending" is the end of the extracted text, which is often the references, not the conclusion.
+- Papers uploaded before positions were saved have no stored order. For those, the same 60,000 character budget applies, but the chunks come in Firestore's order, which is random, so the opening and ending are not guaranteed. Re-uploading the paper fixes it.
 - Scanned PDFs with no text layer do not work.
 - The public demo has the rate limits above, so it can refuse requests when it is busy.
 
