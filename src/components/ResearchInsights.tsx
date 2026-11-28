@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Paper } from '../types';
 import { Sparkles, Lightbulb, Compass, Globe, Construction } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { generateText } from '../lib/gemini';
+import { generateText, selectContext, type StoredChunk } from '../lib/gemini';
 import { db } from '../lib/firebase';
 import { getDocs, collection } from 'firebase/firestore';
 import { motion } from 'motion/react';
@@ -18,7 +18,7 @@ export function ResearchInsights({ paper }: { paper: Paper }) {
       setError(null);
       try {
         const chunksSnapshot = await getDocs(collection(db, `papers/${paper.id}/chunks`));
-        const content = chunksSnapshot.docs.slice(0, 5).map(doc => doc.data().content).join("\n");
+        const content = selectContext(chunksSnapshot.docs.map(doc => doc.data() as StoredChunk));
 
         if (!content.trim()) {
           setData(null);

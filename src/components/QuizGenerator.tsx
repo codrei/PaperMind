@@ -4,7 +4,7 @@ import {
   ListChecks, Loader2, PlayCircle, CheckCircle2, 
   XCircle, ChevronRight, RefreshCw, Trophy 
 } from 'lucide-react';
-import { generateText } from '../lib/gemini';
+import { generateText, selectContext, type StoredChunk } from '../lib/gemini';
 import { db, logActivity } from '../lib/firebase';
 import { collection, addDoc, getDocs, query, where, orderBy } from 'firebase/firestore';
 import { useAuth } from '../AuthWrapper';
@@ -44,7 +44,7 @@ export function QuizGenerator({ paper }: QuizGeneratorProps) {
     setLoading(true);
     try {
       const chunksSnapshot = await getDocs(collection(db, `papers/${paper.id}/chunks`));
-      const content = chunksSnapshot.docs.slice(0, 5).map(doc => doc.data().content).join("\n");
+      const content = selectContext(chunksSnapshot.docs.map(doc => doc.data() as StoredChunk));
 
       const prompt = `Generate a 5-question multiple choice quiz to test understanding of this research paper.
       

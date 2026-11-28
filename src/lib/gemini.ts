@@ -51,3 +51,50 @@ export function rankChunks(query: string, chunks: string[], k = 8): string[] {
     .slice(0, k)
     .map((entry) => entry.content);
 }
+
+/** A chunk as stored in Firestore. Papers uploaded before positions were
+ * stored have no `index`. */
+export interface StoredChunk {
+  content: string;
+  index?: number;
+}
+
+/** About 15k tokens: a whole short paper fits, and it stays far under the
+ * proxy's 200,000-character prompt cap in api/generate.ts. */
+export const CONTEXT_BUDGET = 60_000;
+
+/**
+ * Build the model context for whole-paper features (summary, quiz, etc.).
+ * Chunks are put in paper order. If the whole paper fits the budget it is
+ * sent in full; otherwise the first and last quarter of the slots go to the
+ * opening and closing chunks and the rest are spread evenly over the middle,
+ * kept in order.
+ *
+ * Old papers have no `index`, so their order is whatever Firestore returns
+ * (document ID order, which is random). Their `createdAt` does not help: it
+ * is the same server time for every chunk in a write batch. For those papers
+ * the selection is still budgeted but is not the true opening or ending.
+ */
+export function selectContext(chunks: StoredChunk[], budget = CONTEXT_BUDGET): string {
+  const hasIndex = chunks.every((c) => typeof c.index === 'number');
+  const ordered = hasIndex ? [...chunks].sort((a, b) => a.index! - b.index!) : chunks;
+  const texts = ordered.map((c) => (typeof c.content === 'string' ? c.content : ''));
+
+  const whole = texts.join('\n');
+  if (whole.length <= budget) return whole;
+
+  // Every chunk plus its separator fits in maxLen + 1, so k chunks fit the budget.
+  const maxLen = texts.reduce((m, t) => Math.max(m, t.length), 0);
+  const k = Math.floor(budget / (maxLen + 1));
+  if (k < 1) return texts[0].slice(0, budget);
+
+  const n = texts.length; // n > k here, since the whole text did not fit
+  const edge = k >= 2 ? Math.max(1, Math.floor(k / 4)) : 0;
+  const middle = k - 2 * edge;
+  const span = n - 2 * edge;
+  const picks: number[] = [];
+  for (let i = 0; i < edge; i++) picks.push(i);
+  for (let j = 0; j < middle; j++) picks.push(edge + Math.floor((j * span) / middle));
+  for (let i = n - edge; i < n; i++) picks.push(i);
+  return picks.map((i) => texts[i]).join('\n');
+}

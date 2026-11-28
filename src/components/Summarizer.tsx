@@ -3,7 +3,7 @@ import { Paper } from '../types';
 import { Sparkles, CheckCircle2, AlertCircle, Info, Target, Lightbulb, Workflow, ShieldAlert } from 'lucide-react';
 import { GenerationFailed, GenerationLoading } from './GenerationState';
 import { cn } from '../lib/utils';
-import { generateText } from '../lib/gemini';
+import { generateText, selectContext, type StoredChunk } from '../lib/gemini';
 import { db, logActivity } from '../lib/firebase';
 import { doc, updateDoc, getDocs, collection } from 'firebase/firestore';
 import { useAuth } from '../AuthWrapper';
@@ -24,7 +24,7 @@ export function Summarizer({ paper }: SummarizerProps) {
     setError(null);
     try {
       const chunksSnapshot = await getDocs(collection(db, `papers/${paper.id}/chunks`));
-      const content = chunksSnapshot.docs.slice(0, 5).map(doc => doc.data().content).join("\n");
+      const content = selectContext(chunksSnapshot.docs.map(doc => doc.data() as StoredChunk));
 
       if (!content.trim()) {
         setSummaryData(null);

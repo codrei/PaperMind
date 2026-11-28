@@ -4,7 +4,7 @@ import {
   Brain, Loader2, RefreshCw, Layers, 
   RotateCw, ChevronLeft, ChevronRight, Play 
 } from 'lucide-react';
-import { generateText } from '../lib/gemini';
+import { generateText, selectContext, type StoredChunk } from '../lib/gemini';
 import { db, logActivity } from '../lib/firebase';
 import { collection, addDoc, getDocs, query, where, orderBy } from 'firebase/firestore';
 import { useAuth } from '../AuthWrapper';
@@ -42,7 +42,7 @@ export function FlashcardGenerator({ paper }: FlashcardGeneratorProps) {
     setLoading(true);
     try {
       const chunksSnapshot = await getDocs(collection(db, `papers/${paper.id}/chunks`));
-      const content = chunksSnapshot.docs.slice(0, 5).map(doc => doc.data().content).join("\n");
+      const content = selectContext(chunksSnapshot.docs.map(doc => doc.data() as StoredChunk));
 
       const prompt = `Generate 5 high-quality study flashcards from this research paper.
       

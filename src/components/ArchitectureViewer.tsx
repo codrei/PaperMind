@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Paper } from '../types';
 import { Activity, Loader2, Box, Network, Cpu } from 'lucide-react';
-import { generateText } from '../lib/gemini';
+import { generateText, selectContext, type StoredChunk } from '../lib/gemini';
 import { db } from '../lib/firebase';
 import { getDocs, collection } from 'firebase/firestore';
 import { motion, AnimatePresence } from 'motion/react';
@@ -19,7 +19,7 @@ export function ArchitectureViewer({ paper }: { paper: Paper }) {
     setError(null);
     try {
       const chunksSnapshot = await getDocs(collection(db, `papers/${paper.id}/chunks`));
-      const content = chunksSnapshot.docs.slice(0, 5).map(doc => doc.data().content).join("\n");
+      const content = selectContext(chunksSnapshot.docs.map(doc => doc.data() as StoredChunk));
 
       if (!content.trim()) {
         setData(null);
