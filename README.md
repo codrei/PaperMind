@@ -114,6 +114,10 @@ Retrieval (measured 2026-11-28 with `npm run eval:retrieval`): the gold passage 
 
 Answers: not scored yet. `npm run eval:answers` (needs a Gemini key) asks Gemini with the app's chat prompt and grades each answer with an LLM judge, but it has not been run, so I still do not know how often the answers are correct.
 
+## License
+
+MIT. See `LICENSE`.
+
 ## Author
 
 Marco Andrei R. Belen, Computer Science (Machine Learning) student, NU Lipa
